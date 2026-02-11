@@ -1,0 +1,44 @@
+Issue Title: [DX Improvement] Proposal for "Mental Model Shift" Guide & Best Practices Documentation
+Description: As a builder, I've identified that developers coming from Ethereum/Solidity struggle with the non-deterministic nature of Intelligent Contracts. I am proposing the addition of a "Best Practices" section to the official docs to improve onboarding and reduce common errors related to AI consensus.
+
+Proposed Changes:
+
+New Guide: "The Mental Model Shift: From Determinism to Equivalence."
+
+Code Patterns: Introduction of the "Prompt-Constraint" pattern and "Deterministic-First" validation.
+
+SDK Enhancements: Proposal for a high-level waitForFinality() wrapper in genlayer-js to handle Optimistic Democracy latency.
+Section 1: The "Best Practices" Content
+Here is the core content I am contributing to the documentation:
+
+1. The Prompt-Constraint Pattern
+To ensure validators reach consensus quickly, prompts should always force a structured response (JSON).
+
+Bad: "Tell me if this news is true." (Validators might word "yes" differently).
+
+Good: "Analyze this news. Respond ONLY with a JSON object: {'verdict': 'TRUE' | 'FALSE'}. No prose."
+Deterministic-First Validation
+AI execution is expensive and takes time. Always perform standard checks before calling gl.exec_prompt.
+Python
+@gl.public.write
+def premium_ai_service(self):
+    # 1. Deterministic Check (Fast & Cheap)
+    if gl.message.value < self.fee:
+        gl.rollback("Insufficient GEN")
+    
+    # 2. Intelligent Execution (Slower)
+    result = gl.eq_principle_strict_eq(self._run_ai_logic)
+Managing "Optimistic Democracy" Latency
+Unlike EVM chains, GenLayer developers must account for the time it takes for multiple LLM calls to reach consensus.
+
+Best Practice: Use "Optimistic UI" in the frontend. Show a "Verifying..." state immediately after the transaction is sent, and only confirm success once the FINALIZED status is received via genlayer-js.
+Section 2: Refined Developer Experience (DX) Checklist
+I recommend adding this checklist to the "Building Your First DApp" page:
+
+[ ] Validation: Did I use gl.eq_principle_strict_eq for any AI output?
+
+[ ] Types: Am I using TreeMap or DynArray for data that needs to persist on-chain?
+
+[ ] Web Access: Did I use mode="text" in gl.get_webpage to save on token costs?
+
+[ ] Frontend: Does my UI wait for the TransactionStatus.FINALIZED event?
